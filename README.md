@@ -1,69 +1,84 @@
-# React + TypeScript + Vite
+# Form Builder App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A dynamic form builder built with **React + TypeScript + Vite** that allows users to:
 
-Currently, two official plugins are available:
+- Create forms with various field types.
+- Configure validation rules.
+- Create derived fields whose values are computed from other fields using JavaScript formulas.
+- Preview and interact with saved forms.
+- Persist forms locally using browser `localStorage`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## Expanding the ESLint configuration
+## Features
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### 1. Field Types
+Supports the following input types:
+- `text`
+- `number`
+- `textarea`
+- `select`
+- `radio`
+- `checkbox`
+- `date`
 
+### 2. Validation
+Each field can be configured with:
+- **Required** toggle
+- Min/Max length
+- Email format validation
+- Password strength rule
+
+### 3. Derived Fields
+- A derived field’s value is computed from other fields in the same form.
+- Uses a **JavaScript formula** that has access to a `values` object.
+- Auto-generates formula scaffolds when you select parent fields.
+- Special handling for **Date of Birth → Age**.
+- Includes a **Test Formula** button to preview computed results instantly.
+
+Example formula for "Age from DOB":
 ```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+(() => {
+  const dob = values['<DOB_FIELD_ID>']; // Date of Birth
+  if (!dob) return '';
+  return new Date().getFullYear() - new Date(dob).getFullYear();
+})()
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Example formula for "Full Name from First + Last Name":
 
 ```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+(() => {
+  const p1 = values['<FIRST_NAME_FIELD_ID>']; // First Name
+  const p2 = values['<LAST_NAME_FIELD_ID>']; // Last Name
+  return (p1 || '') + ' ' + (p2 || '');
+})()
 ```
+
+### 4. Form Management
+- Create Form page for building forms.
+- Preview Form page to interact with forms and see derived fields update live.
+- My Forms page to view and reload saved forms from localStorage.
+
+## Project Structure
+
+src/
+├── components/
+│   ├── FieldEditor.tsx      # Editor UI for creating/editing a single field
+│   ├── FieldList.tsx        # Displays the list of fields in the form
+│   ├── FormPreview.tsx      # Renders a form given its configuration
+│   ├── Navbar.tsx           # Top navigation bar
+│
+├── pages/
+│   ├── CreateForm.tsx       # Main form builder page
+│   ├── PreviewForm.tsx      # Form preview page
+│   ├── MyForms.tsx          # Saved forms listing page
+│
+├── types/
+│   ├── formTypes.ts         # FieldConfig, FieldType, and other type definitions
+│
+├── utils/
+│   ├── validation.ts        # Field validation rules
+│
+├── main.tsx                 # App entry point
+├── App.tsx                  # Routes & layout
